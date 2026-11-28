@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Manager dashboard | Daymark{% endblock %}
+{% block content %}
+<section class="welcome-row">
+  <div>
+    <p class="eyebrow">MANAGER DASHBOARD</p>
+    <h1>Team requests <span class="wave">✳</span></h1>
+    <p class="muted">Review upcoming leave and help your team plan ahead.</p>
+  </div>
+  <span class="today-chip">{{ pending_requests|length }} pending</span>
+</section>
+
+<section class="stat-grid manager-stat-grid" aria-label="Team summary">
+  <article class="stat-card balance-card">
+    <div class="stat-label"><span class="stat-icon">▤</span> Awaiting your review</div>
+    <div class="stat-number">{{ pending_requests|length }}</div>
+    <p>Requests ready for a decision</p>
+  </article>
+  <article class="stat-card">
+    <div class="stat-label"><span class="stat-icon icon-lilac">◷</span> Review at a glance</div>
+    <div class="stat-number">12 <span>days</span></div>
+    <p>Starting annual balance for each employee</p>
+  </article>
+</section>
+
+<section class="panel manager-panel">
+  <div class="panel-heading">
+    <div><p class="eyebrow">TEAM INBOX</p><h2>Pending leave requests</h2></div>
+    <span class="count-pill">{{ pending_requests|length }}</span>
+  </div>
+  {% if pending_requests %}
+  <div class="table-wrap">
+    <table class="manager-table">
+      <thead><tr><th>Employee</th><th>Requested dates</th><th>Days</th><th>Reason</th><th>Balance</th><th>Decision</th></tr></thead>
+      <tbody>
+        {% for item in pending_requests %}
+        <tr>
+          <td class="employee-cell"><strong>{{ item["full_name"] }}</strong><span>{{ item["employee_number"] }}</span></td>
+          <td class="date-cell">{{ item["from_date"] }}<span>to {{ item["to_date"] }}</span></td>
+          <td><strong>{{ count_leave_days(item["from_date"], item["to_date"]) }}</strong></td>
+          <td class="reason-cell">{{ item["reason"] }}</td>
+          <td>{{ item["leave_balance"] }} days</td>
+          <td>
+            <div class="decision-actions">
+              <form method="post" action="{{ url_for('review_request', request_id=item['id'], decision='approve') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                <button class="button button-approve button-small" type="submit">Approve</button>
+              </form>
+              <form method="post" action="{{ url_for('review_request', request_id=item['id'], decision='reject') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                <button class="button button-reject button-small" type="submit">Reject</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state"><span>✓</span><h3>All caught up</h3><p>There are no pending leave requests to review.</p></div>
+  {% endif %}
+</section>
+<p class="manager-note">Manager accounts are for reviewing requests and cannot apply for leave.</p>
+{% endblock %}

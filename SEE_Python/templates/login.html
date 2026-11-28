@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Sign in | Daymark{% endblock %}
+{% block content %}
+<section class="login-layout">
+  <div class="login-story">
+    <p class="eyebrow">LEAVE, MADE CLEAR</p>
+    <h1>A little time away<br>goes a long way.</h1>
+    <p class="muted story-copy">Request time off, keep an eye on your balance, and get back to what matters.</p>
+    <div class="story-note"><span class="story-icon">✳</span><span>Thoughtful leave planning<br>for people-first teams.</span></div>
+  </div>
+  <div class="login-card">
+    <p class="eyebrow">WELCOME BACK</p>
+    <h2>Sign in to Daymark</h2>
+    <p class="muted">Use your work account to continue.</p>
+    <form method="post" class="form-stack">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="button button-primary button-wide" type="submit">Sign in <span aria-hidden="true">→</span></button>
+    </form>
+    <div class="demo-hint">
+      <strong>Demo accounts</strong>
+      <span>Employee: <code>Manaswini</code> / <code>employee123</code></span>
+      <span>Manager: <code>manager</code> / <code>manager123</code></span>
+    </div>
+  </div>
+</section>
+{% endblock %}

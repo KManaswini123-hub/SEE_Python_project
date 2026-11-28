@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}My dashboard | Daymark{% endblock %}
+{% block content %}
+<section class="welcome-row">
+  <div>
+    <p class="eyebrow">EMPLOYEE DASHBOARD</p>
+    <h1>Hello, {{ g.user["full_name"].split()[0] }} <span class="wave">✳</span></h1>
+    <p class="muted">Your time off, all in one place.</p>
+  </div>
+  <span class="today-chip">Today · {{ today }}</span>
+</section>
+
+<section class="stat-grid" aria-label="Leave summary">
+  <article class="stat-card balance-card">
+    <div class="stat-label"><span class="stat-icon">◷</span> Available balance</div>
+    <div class="stat-number">{{ g.user["leave_balance"] }} <span>days</span></div>
+    <p>of your 12 annual leave days</p>
+    <div class="balance-track"><span style="width: {{ (g.user['leave_balance'] / 12 * 100)|int }}%"></span></div>
+  </article>
+  <article class="stat-card">
+    <div class="stat-label"><span class="stat-icon icon-lilac">▤</span> Requests submitted</div>
+    <div class="stat-number">{{ leave_requests|length }}</div>
+    <p>Your complete request history</p>
+  </article>
+  <article class="stat-card">
+    <div class="stat-label"><span class="stat-icon icon-peach">◷</span> Pending review</div>
+    <div class="stat-number">{{ leave_requests|selectattr("status", "equalto", "Pending")|list|length }}</div>
+    <p>Waiting for your manager</p>
+  </article>
+</section>
+
+<section class="content-grid">
+  <article class="panel apply-panel">
+    <div class="panel-heading">
+      <div><p class="eyebrow">PLAN A BREAK</p><h2>Request leave</h2></div>
+      <span class="panel-emoji">✦</span>
+    </div>
+    <p class="muted panel-intro">Choose your dates and let your manager know why.</p>
+    <form method="post" action="{{ url_for('apply_for_leave') }}" class="form-stack">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      <div class="date-fields">
+        <div><label for="from_date">From</label><input id="from_date" name="from_date" type="date" min="{{ today }}" required></div>
+        <div><label for="to_date">To</label><input id="to_date" name="to_date" type="date" min="{{ today }}" required></div>
+      </div>
+      <label for="reason">Reason</label>
+      <textarea id="reason" name="reason" rows="4" maxlength="500" placeholder="A short note for your manager…" required></textarea>
+      <p class="field-note">Sundays are automatically excluded from your leave days.</p>
+      <button class="button button-primary" type="submit">Submit request <span aria-hidden="true">→</span></button>
+    </form>
+  </article>
+
+  <article class="panel history-panel">
+    <div class="panel-heading">
+      <div><p class="eyebrow">YOUR TIME OFF</p><h2>Request history</h2></div>
+      <span class="count-pill">{{ leave_requests|length }}</span>
+    </div>
+    {% if leave_requests %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Dates</th><th>Days</th><th>Reason</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for item in leave_requests %}
+          <tr>
+            <td class="date-cell">{{ item["from_date"] }}<span>to {{ item["to_date"] }}</span></td>
+            <td>{{ count_leave_days(item["from_date"], item["to_date"]) }}</td>
+            <td class="reason-cell">{{ item["reason"] }}</td>
+            <td><span class="status status-{{ item['status']|lower }}">{{ item["status"] }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><span>☀</span><h3>No requests yet</h3><p>Your leave requests will appear here once submitted.</p></div>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}
